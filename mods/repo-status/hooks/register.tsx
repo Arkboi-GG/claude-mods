@@ -104,7 +104,6 @@ export const register: Register = (on, options) => {
 
   const wantPr = options.showPullRequest !== false
   on('session.start', async ($, e, next) => {
-    const id = await sid($)
     let prText = ''
     let prLong = ''
     let prAt = 0
@@ -112,6 +111,8 @@ export const register: Register = (on, options) => {
     $.clock.every(15000, () => checkGate($, githubOnly))
     const poll = async () => {
       if (!(await gateOn($))) return
+      // The session id can change under a running mod (/clear starts a new one): read it on every poll.
+      const id = await sid($)
       try {
         const st = await $.process.run(['git', 'status', '--porcelain=v1', '-b'], { timeoutMs: 8000 })
         if (st.exitCode !== 0) return update($, repoAtom, p => ({ ...p, [id]: null }))

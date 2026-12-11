@@ -375,6 +375,8 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
+    // The claim is also made here: a session that started before this mod loaded, or was cleared, never ran session.start.
+    if (!(await read($, claim))) await update($, claim, () => true)
     const list = await getSteps($)
     const dev = e.props.hasSurvey ? null : await devRow($, e)
     // Only while Claude works: then the bar stands in for the other stats bands,

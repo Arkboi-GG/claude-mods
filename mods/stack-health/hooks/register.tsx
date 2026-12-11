@@ -115,10 +115,11 @@ export const register: Register = (on, options) => {
     })
 
   on('session.start', async ($, e, next) => {
-    const id = await sid($)
     await checkGate($, githubOnly)
     $.clock.every(15000, () => checkGate($, githubOnly))
     const poll = async () => {
+      // The session id can change under a running mod (/clear starts a new one): read it on every poll.
+      const id = await sid($)
       if (!(await gateOn($))) {
         await update($, dotsAtom, p => (p[id]?.length ? { ...p, [id]: [] } : p))
         return
