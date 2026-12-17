@@ -200,12 +200,12 @@ function limitLabel(kind: string): string {
   return k.replace(/_/g, ' ')
 }
 
-// Time until a limit resets: '42m', '4h 37m', '5d 3h'.
+// Time until a limit resets: minutes under an hour ('42m'), then whole hours ('4h'), then days and hours ('5d 3h').
 function timeLeft(ms: number): string {
   const m = Math.max(0, Math.round(ms / 60000))
   if (m < 60) return `${m}m`
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ${String(m % 60).padStart(2, '0')}m`
+  if (h < 24) return `${h}h`
   return `${Math.floor(h / 24)}d ${h % 24}h`
 }
 
