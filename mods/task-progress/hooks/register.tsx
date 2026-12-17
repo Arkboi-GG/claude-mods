@@ -217,7 +217,7 @@ const WINDOW_NAME: Record<string, string> = { '5h': 'session', '7d': 'week' }
 function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: number }>, cols: number, now: number) {
   const narrow = cols < 50
   // A chat kept narrow beside a terminal or browser gets shorter bars, so the Compact button stays on the same line; a very narrow one a short bar and no window names.
-  const BAR = narrow ? 76 : cols < 80 ? 84 : 116
+  const BAR = narrow ? 76 : cols < 80 ? 68 : 116
   const H = 20
   const Y = 5
   let x = 0
