@@ -212,29 +212,28 @@ function timeLeft(ms: number): string {
 // What a limit's window is called next to its time left.
 const WINDOW_NAME: Record<string, string> = { '5h': 'session', '7d': 'week' }
 
-// The idle band: a ring per meter (context, 5-hour and 7-day limits), drawn as one SVG.
-// A limit that knows when it resets shows the time left; the ring still fills with the share used.
+// The idle band: a bar per limit (5-hour session and 7-day week), drawn as one SVG. The bar fills with the share used;
+// a limit that knows when it resets shows the time left beside it, otherwise the percentage.
 function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: number }>, narrow: boolean, now: number) {
-  const R = 11
-  const C = 2 * Math.PI * R
+  const BAR = narrow ? 56 : 96
+  const H = 8
   let x = 0
   let body = ''
   const alt: string[] = []
   for (const m of meters) {
     const pct = Math.max(0, Math.min(100, Math.round(m.percent)))
     const left = m.resetsAt && m.resetsAt > now ? timeLeft(m.resetsAt - now) : null
-    // Narrow chat: the context label shortens, the window name goes and the gap between rings tightens.
+    // Narrow chat: the window name goes and the gap between bars tightens.
     const big = left ?? `${pct}%`
-    const small = left ? (narrow ? '' : (WINDOW_NAME[m.label] ?? m.label)) : narrow && m.label === 'context' ? 'ctx' : m.label
+    const small = left ? (narrow ? '' : (WINDOW_NAME[m.label] ?? m.label)) : m.label
     const text = small ? `${big} ${small}` : big
-    const w = Math.ceil(R * 2 + 14 + text.length * 7.6 + (narrow ? 8 : 26))
-    const cx = x + R + 4
+    const w = Math.ceil(BAR + 10 + text.length * 7.6 + (narrow ? 8 : 26))
     const color = pct >= 95 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#a78bfa'
-    const dash = (C * pct) / 100
+    const fill = pct === 0 ? 0 : Math.max(H, (BAR * pct) / 100)
     body +=
-      `<circle cx="${cx}" cy="15" r="${R}" fill="none" stroke="#8b8b9b" stroke-opacity=".25" stroke-width="3"/>` +
-      `<circle cx="${cx}" cy="15" r="${R}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 ${cx} 15)"/>` +
-      `<text x="${cx + R + 8}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4"> ${small}</tspan>` : ''}</text>`
+      `<rect x="${x}" y="11" width="${BAR}" height="${H}" rx="${H / 2}" fill="#8b8b9b" fill-opacity=".25"/>` +
+      (fill > 0 ? `<rect x="${x}" y="11" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
+      `<text x="${x + BAR + 10}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4"> ${small}</tspan>` : ''}</text>`
     alt.push(`${m.label} ${pct}% used${left ? `, resets in ${left}` : ''}`)
     x += w
   }
@@ -392,7 +391,7 @@ export const register: Register = (on, options) => {
       const u = await getUsage($)
       await read($, tick)
       const idleNow = await $.clock.now()
-      const meters = [...(u.context === null ? [] : [{ label: 'context', percent: u.context }]), ...u.limits]
+      const meters = u.limits
       const { Box, Button, Svg, Text } = $.ui.resolve(e)
       if (meters.length === 0) {
         const wait = (
