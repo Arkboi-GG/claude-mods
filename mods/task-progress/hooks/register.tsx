@@ -211,6 +211,8 @@ function timeLeft(ms: number): string {
 
 // What a limit's window is called next to its time left.
 const WINDOW_NAME: Record<string, string> = { '5h': 'session', '7d': 'week' }
+// How long each window lasts, to show how much of it has passed.
+const WINDOW_MS: Record<string, number> = { '5h': 5 * 3600000, '7d': 7 * 86400000 }
 
 // The idle band: a bar per limit (5-hour session and 7-day week), drawn as one SVG. The bar fills with the share used;
 // a limit that knows when it resets shows the time left beside it, otherwise the percentage.
@@ -233,14 +235,19 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
     const w = Math.ceil(BAR + 10 + text.length * 7.2 + (narrow ? 4 : i < meters.length - 1 ? 6 : 0))
     const color = pct >= 95 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#7c5cf0'
     const fill = pct === 0 ? 0 : Math.max(H, (BAR * pct) / 100)
+    // Pace marker: a tick where the window's own time stands. A fill past the tick means the limit is used faster than time passes.
+    const span = WINDOW_MS[m.label]
+    const passed = left && span && m.resetsAt ? Math.max(0, Math.min(1, 1 - (m.resetsAt - now) / span)) : null
+    const tickX = passed === null ? 0 : x + Math.max(1, Math.min(BAR - 3, BAR * passed - 1))
     body +=
       `<rect x="${x}" y="${Y}" width="${BAR}" height="${H}" rx="${H / 2}" fill="#8b8b9b" fill-opacity=".28"/>` +
       (fill > 0 ? `<rect x="${x}" y="${Y}" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
+      (passed === null ? '' : `<rect x="${tickX}" y="${Y - 3}" width="2" height="${H + 6}" rx="1" fill="#ffffff" stroke="#1f1f1f" stroke-opacity=".6" stroke-width=".6"/>`) +
       `<text x="${x + 10}" y="${Y + H / 2 + 4.2}" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${pct}%</text>` +
       (text
         ? `<text x="${x + BAR + 10}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4">${big ? ' ' : ''}${small}</tspan>` : ''}</text>`
         : '')
-    alt.push(`${m.label} ${pct}% used${left ? `, resets in ${left}` : ''}`)
+    alt.push(`${m.label} ${pct}% used${left ? `, resets in ${left}` : ''}${passed === null ? '' : `, ${Math.round(passed * 100)}% of the window has passed`}`)
     x += w
   }
   return {
