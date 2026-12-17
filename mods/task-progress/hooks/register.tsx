@@ -215,25 +215,29 @@ const WINDOW_NAME: Record<string, string> = { '5h': 'session', '7d': 'week' }
 // The idle band: a bar per limit (5-hour session and 7-day week), drawn as one SVG. The bar fills with the share used;
 // a limit that knows when it resets shows the time left beside it, otherwise the percentage.
 function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: number }>, narrow: boolean, now: number) {
-  const BAR = narrow ? 56 : 96
-  const H = 8
+  const BAR = narrow ? 76 : 116
+  const H = 20
+  const Y = 5
   let x = 0
   let body = ''
   const alt: string[] = []
   for (const m of meters) {
     const pct = Math.max(0, Math.min(100, Math.round(m.percent)))
     const left = m.resetsAt && m.resetsAt > now ? timeLeft(m.resetsAt - now) : null
-    // Narrow chat: the window name goes and the gap between bars tightens.
-    const big = left ?? `${pct}%`
+    // Beside the bar: the time left and the window's name (narrow chat: the time alone); the share used sits inside the bar.
+    const big = left ?? ''
     const small = left ? (narrow ? '' : (WINDOW_NAME[m.label] ?? m.label)) : m.label
-    const text = small ? `${big} ${small}` : big
+    const text = `${big} ${small}`.trim()
     const w = Math.ceil(BAR + 10 + text.length * 7.6 + (narrow ? 8 : 26))
-    const color = pct >= 95 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#a78bfa'
+    const color = pct >= 95 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#7c5cf0'
     const fill = pct === 0 ? 0 : Math.max(H, (BAR * pct) / 100)
     body +=
-      `<rect x="${x}" y="11" width="${BAR}" height="${H}" rx="${H / 2}" fill="#8b8b9b" fill-opacity=".25"/>` +
-      (fill > 0 ? `<rect x="${x}" y="11" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
-      `<text x="${x + BAR + 10}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4"> ${small}</tspan>` : ''}</text>`
+      `<rect x="${x}" y="${Y}" width="${BAR}" height="${H}" rx="${H / 2}" fill="#8b8b9b" fill-opacity=".28"/>` +
+      (fill > 0 ? `<rect x="${x}" y="${Y}" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
+      `<text x="${x + 10}" y="${Y + H / 2 + 4.2}" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${pct}%</text>` +
+      (text
+        ? `<text x="${x + BAR + 10}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4">${big ? ' ' : ''}${small}</tspan>` : ''}</text>`
+        : '')
     alt.push(`${m.label} ${pct}% used${left ? `, resets in ${left}` : ''}`)
     x += w
   }
