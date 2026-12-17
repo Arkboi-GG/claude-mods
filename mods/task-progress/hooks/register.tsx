@@ -238,11 +238,18 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
     // Pace marker: a tick where the window's own time stands. A fill past the tick means the limit is used faster than time passes.
     const span = WINDOW_MS[m.label]
     const passed = left && span && m.resetsAt ? Math.max(0, Math.min(1, 1 - (m.resetsAt - now) / span)) : null
-    const tickX = passed === null ? 0 : x + Math.max(1, Math.min(BAR - 3, BAR * passed - 1))
+    const tickX = passed === null ? 0 : x + Math.max(4, Math.min(BAR - 4, BAR * passed))
     body +=
       `<rect x="${x}" y="${Y}" width="${BAR}" height="${H}" rx="${H / 2}" fill="#8b8b9b" fill-opacity=".28"/>` +
       (fill > 0 ? `<rect x="${x}" y="${Y}" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
-      (passed === null ? '' : `<rect x="${tickX}" y="${Y - 3}" width="2" height="${H + 6}" rx="1" fill="#ffffff" stroke="#1f1f1f" stroke-opacity=".6" stroke-width=".6"/>`) +
+      (passed === null
+        ? ''
+        : // A playhead: a line through the bar with a small arrow above and below it.
+          `<g fill="#ffffff" stroke="#1f1f1f" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round">` +
+          `<rect x="${tickX - 1}" y="${Y - 2}" width="2" height="${H + 4}" rx="1"/>` +
+          `<path d="M${tickX - 4.5} 0.8 L${tickX + 4.5} 0.8 L${tickX} 6.2 Z"/>` +
+          `<path d="M${tickX - 4.5} 29.2 L${tickX + 4.5} 29.2 L${tickX} 23.8 Z"/>` +
+          `</g>`) +
       `<text x="${x + 10}" y="${Y + H / 2 + 4.2}" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${pct}%</text>` +
       (text
         ? `<text x="${x + BAR + 10}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4">${big ? ' ' : ''}${small}</tspan>` : ''}</text>`
