@@ -214,8 +214,10 @@ const WINDOW_NAME: Record<string, string> = { '5h': 'session', '7d': 'week' }
 
 // The idle band: a bar per limit (5-hour session and 7-day week), drawn as one SVG. The bar fills with the share used;
 // a limit that knows when it resets shows the time left beside it, otherwise the percentage.
-function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: number }>, narrow: boolean, now: number) {
-  const BAR = narrow ? 76 : 116
+function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: number }>, cols: number, now: number) {
+  const narrow = cols < 50
+  // A chat kept narrow beside a terminal or browser gets bars about 10% shorter; a very narrow one a short bar and no window names.
+  const BAR = narrow ? 76 : cols < 80 ? 104 : 116
   const H = 20
   const Y = 5
   let x = 0
@@ -405,7 +407,7 @@ export const register: Register = (on, options) => {
         )
         return <Box flexDirection="column">{wait}{below}{dev}</Box>
       }
-      const rings = ringsSvg(meters, e.props.bodyColumns < 50, idleNow)
+      const rings = ringsSvg(meters, e.props.bodyColumns, idleNow)
       // Wraps when the chat is too narrow for both, so the button drops below the rings
       // instead of being clipped.
       const idle = (
