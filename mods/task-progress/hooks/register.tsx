@@ -221,14 +221,14 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
   let x = 0
   let body = ''
   const alt: string[] = []
-  for (const m of meters) {
+  for (const [i, m] of meters.entries()) {
     const pct = Math.max(0, Math.min(100, Math.round(m.percent)))
     const left = m.resetsAt && m.resetsAt > now ? timeLeft(m.resetsAt - now) : null
     // Beside the bar: the time left and the window's name (narrow chat: the time alone); the share used sits inside the bar.
     const big = left ?? ''
     const small = left ? (narrow ? '' : (WINDOW_NAME[m.label] ?? m.label)) : m.label
     const text = `${big} ${small}`.trim()
-    const w = Math.ceil(BAR + 10 + text.length * 7.6 + (narrow ? 8 : 26))
+    const w = Math.ceil(BAR + 10 + text.length * 7.6 + (narrow ? 8 : i < meters.length - 1 ? 18 : 0))
     const color = pct >= 95 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#7c5cf0'
     const fill = pct === 0 ? 0 : Math.max(H, (BAR * pct) / 100)
     body +=
@@ -405,7 +405,7 @@ export const register: Register = (on, options) => {
         )
         return <Box flexDirection="column">{wait}{below}{dev}</Box>
       }
-      const rings = ringsSvg(meters, e.props.bodyColumns < 70, idleNow)
+      const rings = ringsSvg(meters, e.props.bodyColumns < 50, idleNow)
       // Wraps when the chat is too narrow for both, so the button drops below the rings
       // instead of being clipped.
       const idle = (
