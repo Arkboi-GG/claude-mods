@@ -216,8 +216,8 @@ const WINDOW_NAME: Record<string, string> = { '5h': 'session', '7d': 'week' }
 // a limit that knows when it resets shows the time left beside it, otherwise the percentage.
 function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: number }>, cols: number, now: number) {
   const narrow = cols < 50
-  // A chat kept narrow beside a terminal or browser gets bars about 10% shorter; a very narrow one a short bar and no window names.
-  const BAR = narrow ? 76 : cols < 80 ? 104 : 116
+  // A chat kept narrow beside a terminal or browser gets shorter bars, so the Compact button stays on the same line; a very narrow one a short bar and no window names.
+  const BAR = narrow ? 76 : cols < 80 ? 84 : 116
   const H = 20
   const Y = 5
   let x = 0
