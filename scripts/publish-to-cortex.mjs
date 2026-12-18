@@ -11,7 +11,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DEST = process.argv[2] ?? '\\\\192.168.21.201\\cortex\\e-School Brain\\Plugins'
 const NAME = 'cortex'
 // Only these mods go to colleagues. The developer mods (repo-status, stack-health, preflight, env-guard) stay in the repo.
-const PUBLISH = ['task-progress', 'agent-crabs', 'delta-rules', 'dune']
+const PUBLISH = ['task-progress', 'agent-crabs', 'delta-rules', 'dune', 'skins']
 
 // Mirror mods/ (skip anything that is not part of a mod).
 function mirror(from, to) {
