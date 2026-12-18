@@ -304,6 +304,8 @@ const DEFAULT_COMPACT_FOCUS =
 
 export const register: Register = (on, options) => {
   const compactFocus = String(options.compactInstructions ?? '').trim() || DEFAULT_COMPACT_FOCUS
+  // The Compact button is one icon; this is the glyph (a setting, so another one can be tried without code).
+  const compactIcon = String(options.compactIcon ?? '').trim() || '⤡'
   // What the empty second row says while no task runs.
   const idleMessage = String(options.idleMessage ?? '').trim() || 'Give me a new task and see what happens'
 
@@ -450,8 +452,12 @@ export const register: Register = (on, options) => {
               <Svg source={bench.source} alt={bench.alt} width={bench.width} height={bench.height} />
             </Box>
           ) : null}
-          <Box flexShrink={0}>
-            <Button key="compact" label="Compact" onPress={async () => {
+          {/* An icon instead of a word. The note appears over it while the pointer is on it (no reflow: it is drawn out of the flow). */}
+          <Box key="compact-wrap" flexShrink={0}>
+            <Box position="absolute" display="none" right={0} bottom={2} paddingX={1} borderStyle="round" borderColor="#6b7280" hover={{ display: 'flex' }}>
+              <Text>Compact this chat: a short summary to free up space</Text>
+            </Box>
+            <Button key="compact" label={compactIcon} onPress={async () => {
               // Runs as if "/compact <instructions>" was typed, once the session is idle. The
               // instructions are what a person would add by hand: keep what is needed to carry on.
               // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
