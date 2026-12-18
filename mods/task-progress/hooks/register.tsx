@@ -304,6 +304,8 @@ const DEFAULT_COMPACT_FOCUS =
 
 export const register: Register = (on, options) => {
   const compactFocus = String(options.compactInstructions ?? '').trim() || DEFAULT_COMPACT_FOCUS
+  // What the empty second row says while no task runs.
+  const idleMessage = String(options.idleMessage ?? '').trim() || 'Ready for your next task'
 
   on('session.start', async ($, e, next) => {
     $.ui.toast('task-progress loaded')
@@ -400,48 +402,46 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
-    const list = await getSteps($)
-    // Only while Claude works: then the bar stands in for the other stats bands,
-    // keeping just the dev row; when the turn ends they come back.
     if (e.props.hasSurvey) return below
 
+    const list = await getSteps($)
     const isOpen = list.length > 0 && list.some(st => st.status !== 'completed')
-    // Paused: the turn ended with steps still open, so the bar stays, in amber.
+    // Paused: the turn ended with steps still open, so the task bar stays, in amber.
     const isPaused = !e.props.isWorking && isOpen
+    const showTasks = list.length > 0 && (e.props.isWorking || isPaused)
 
-    if (list.length === 0 || (!e.props.isWorking && !isPaused)) {
-      // Idle: the usage rings, with a Compact button on the right.
-      const u = await getUsage($)
-      await read($, tick)
-      const idleNow = await $.clock.now()
-      const meters = u.limits
-      const { Box, Button, Svg, Text } = $.ui.resolve(e)
-      if (meters.length === 0) {
-        // No usage figures yet (they come with the first reply of a session): the bench of sleeping favourites already shows.
-        const waitData = e.props.bodyColumns >= 90 ? await readBench($) : null
-        const waitSlots = waitData ? Math.max(0, Math.min(BENCH_MAX, waitData.favs.length, Math.floor((e.props.bodyColumns * 8 - 330) / BENCH_SLOT))) : 0
-        const waitBench = waitData && waitSlots > 0 ? benchSvg(waitData.favs, waitData.busy, waitSlots) : null
-        const wait = (
-          <Box paddingX={1} alignItems="center" justifyContent="space-between">
-            <Text dimColor>usage: waiting for the first reading</Text>
-            {waitBench ? (
-              <Box flexShrink={0}>
-                <Svg source={waitBench.source} alt={waitBench.alt} width={waitBench.width} height={waitBench.height} />
-              </Box>
-            ) : null}
-          </Box>
-        )
-        return <Box flexDirection="column">{wait}{below}</Box>
-      }
-      const rings = ringsSvg(meters, e.props.bodyColumns, idleNow)
-      // The bench of sleeping favourites fills the space between the bars and the button; it hides in a narrow chat.
-      const benchData = e.props.bodyColumns >= 90 ? await readBench($) : null
-      const benchSlots = benchData ? Math.max(0, Math.min(BENCH_MAX, benchData.favs.length, Math.floor((e.props.bodyColumns * 8 - rings.width - 130) / BENCH_SLOT))) : 0
-      const bench = benchData && benchSlots > 0 ? benchSvg(benchData.favs, benchData.busy, benchSlots) : null
-      // Wraps when the chat is too narrow for both, so the button drops below the rings
-      // instead of being clipped.
-      const idle = (
-        <Box paddingX={1} justifyContent="space-between" alignItems="center" flexWrap="wrap" marginBottom={1}>
+    const { Box, Button, Svg, Text } = $.ui.resolve(e)
+    await read($, tick)
+    const idleNow = await $.clock.now()
+    const u = await getUsage($)
+    const meters = u.limits
+    const cols = e.props.bodyColumns
+
+    // ROW ONE, always there: the usage bars, the bench of sleeping favourites and the Compact button.
+    const benchData = cols >= 90 ? await readBench($) : null
+    let first: any
+    if (meters.length === 0) {
+      // No usage figures yet (they come with the first reply of a session): the bench of sleeping favourites already shows.
+      const slots = benchData ? Math.max(0, Math.min(BENCH_MAX, benchData.favs.length, Math.floor((cols * 8 - 330) / BENCH_SLOT))) : 0
+      const waitBench = benchData && slots > 0 ? benchSvg(benchData.favs, benchData.busy, slots) : null
+      first = (
+        <Box paddingX={1} alignItems="center" justifyContent="space-between">
+          <Text dimColor>usage: waiting for the first reading</Text>
+          {waitBench ? (
+            <Box flexShrink={0}>
+              <Svg source={waitBench.source} alt={waitBench.alt} width={waitBench.width} height={waitBench.height} />
+            </Box>
+          ) : null}
+        </Box>
+      )
+    } else {
+      const rings = ringsSvg(meters, cols, idleNow)
+      // The bench fills the space between the bars and the button; it hides in a narrow chat.
+      const slots = benchData ? Math.max(0, Math.min(BENCH_MAX, benchData.favs.length, Math.floor((cols * 8 - rings.width - 130) / BENCH_SLOT))) : 0
+      const bench = benchData && slots > 0 ? benchSvg(benchData.favs, benchData.busy, slots) : null
+      // Wraps when the chat is too narrow for all three, so the button drops below instead of being clipped.
+      first = (
+        <Box paddingX={1} justifyContent="space-between" alignItems="center" flexWrap="wrap">
           <Box flexShrink={0}>
             <Svg source={rings.source} alt={rings.alt} />
           </Box>
@@ -451,85 +451,108 @@ export const register: Register = (on, options) => {
             </Box>
           ) : null}
           <Box flexShrink={0}>
-          <Button key="compact" label="Compact" onPress={async () => {
-            // Runs as if "/compact <instructions>" was typed, once the session is idle. The
-            // instructions are what a person would add by hand: keep what is needed to carry on.
-            // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
-            try {
-              await $.command.run({ command: 'compact', args: compactFocus })
-            } catch (err) {
-              $.ui.toast(`Compact failed: ${String((err as Error)?.message ?? err)}`)
-            }
-          }} />
+            <Button key="compact" label="Compact" onPress={async () => {
+              // Runs as if "/compact <instructions>" was typed, once the session is idle. The
+              // instructions are what a person would add by hand: keep what is needed to carry on.
+              // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
+              try {
+                await $.command.run({ command: 'compact', args: compactFocus })
+              } catch (err) {
+                $.ui.toast(`Compact failed: ${String((err as Error)?.message ?? err)}`)
+              }
+            }} />
           </Box>
         </Box>
       )
-      return <Box flexDirection="column">{idle}{below}</Box>
     }
 
-    const { Box, Text, Svg } = $.ui.resolve(e)
-    await read($, tick)
-    const stopped = await getStopped($)
-    const now = stopped || (await $.clock.now())
-    const done = list.filter(s => s.status === 'completed').length
-    const pct = Math.round((done / list.length) * 100)
-    const label = `Tasks ${done}/${list.length}`
-
-    // One block per step, a thin gap between them. A running step fills toward 90%
-    // as time passes, a finished one is green, a paused one amber.
+    // ROW TWO, always there too, so the bar never changes height: an empty track with a short message while nothing runs,
+    // the task blocks while Claude works on a task with steps.
     const W = 640
     const H = 22
-    const SEP = 3
-    const n = list.length
-    const bw = (W - SEP * (n - 1)) / n
-    const fit = (t: string) => {
-      const max = Math.max(3, Math.floor(bw / 7.2) - 1)
-      return t.length > max ? t.slice(0, max - 1) + '…' : t
-    }
     const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    let blocks = ''
-    list.forEach((st, i) => {
-      const x = i * (bw + SEP)
-      blocks += `<rect x="${x}" width="${bw}" height="${H}" fill="${TRACK}"/>`
-      let text = fit(st.content)
-      let color = '#9ca3af'
-      if (st.status === 'completed') {
-        blocks += `<rect x="${x}" width="${bw}" height="${H}" fill="#22c55e"/>`
-        text = 'Completed'
-        color = '#ffffff'
-      } else if (st.status === 'in_progress') {
-        const secs = Math.max(0, (now - (st.startedAt ?? now)) / 1000)
-        const frac = 0.9 * (1 - Math.exp(-secs / 25))
-        const fill = isPaused ? '#f59e0b' : `url(#g${i})`
-        blocks +=
-          `<defs><linearGradient id="g${i}" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="0.55" stop-color="#a855f7"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>` +
-          `<rect x="${x}" width="${Math.max(4, bw * frac)}" height="${H}" fill="${fill}"/>`
-        text = isPaused ? 'Paused' : 'In Progress'
-        color = '#ffffff'
-      }
-      blocks += `<text x="${x + bw / 2}" y="${H / 2 + 4.2}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="${color}">${esc(text)}</text>`
-    })
-    const source =
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
-      `<defs><clipPath id="c"><rect width="${W}" height="${H}" rx="${H / 2}"/></clipPath></defs>` +
-      `<g clip-path="url(#c)">${blocks}</g></svg>`
+    let second: any
+    if (!showTasks) {
+      const source =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
+        `<defs><clipPath id="c"><rect width="${W}" height="${H}" rx="${H / 2}"/></clipPath></defs>` +
+        `<g clip-path="url(#c)"><rect width="${W}" height="${H}" fill="${TRACK}"/></g>` +
+        `<text x="${W / 2}" y="${H / 2 + 4.2}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="500" fill="#8b90a3">${esc(idleMessage)}</text></svg>`
+      second = (
+        <Box paddingX={1} alignItems="center" marginBottom={1} marginTop={1}>
+          <Box flexShrink={0}>
+            <Text dimColor>○ </Text>
+          </Box>
+          <Box flexShrink={0}>
+            <Text dimColor>Tasks    </Text>
+          </Box>
+          <Box flexGrow={1} flexShrink={1} minWidth={0}>
+            <Svg source={source} alt={idleMessage} />
+          </Box>
+          <Text dimColor>  –  </Text>
+        </Box>
+      )
+    } else {
+      const stopped = await getStopped($)
+      const now = stopped || idleNow
+      const done = list.filter(s => s.status === 'completed').length
+      const pct = Math.round((done / list.length) * 100)
+      const label = `Tasks ${done}/${list.length}`
 
-    const row = (
-      <Box paddingX={1} alignItems="center" marginBottom={1}>
-        <Box flexShrink={0}>
-          <Text color={isPaused ? '#f59e0b' : '#a855f7'}>● </Text>
+      // One block per step, a thin gap between them. A running step fills toward 90%
+      // as time passes, a finished one is green, a paused one amber.
+      const SEP = 3
+      const n = list.length
+      const bw = (W - SEP * (n - 1)) / n
+      const fit = (t: string) => {
+        const max = Math.max(3, Math.floor(bw / 7.2) - 1)
+        return t.length > max ? t.slice(0, max - 1) + '…' : t
+      }
+      let blocks = ''
+      list.forEach((st, i) => {
+        const x = i * (bw + SEP)
+        blocks += `<rect x="${x}" width="${bw}" height="${H}" fill="${TRACK}"/>`
+        let text = fit(st.content)
+        let color = '#9ca3af'
+        if (st.status === 'completed') {
+          blocks += `<rect x="${x}" width="${bw}" height="${H}" fill="#22c55e"/>`
+          text = 'Completed'
+          color = '#ffffff'
+        } else if (st.status === 'in_progress') {
+          const secs = Math.max(0, (now - (st.startedAt ?? now)) / 1000)
+          const frac = 0.9 * (1 - Math.exp(-secs / 25))
+          const fill = isPaused ? '#f59e0b' : `url(#g${i})`
+          blocks +=
+            `<defs><linearGradient id="g${i}" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="0.55" stop-color="#a855f7"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>` +
+            `<rect x="${x}" width="${Math.max(4, bw * frac)}" height="${H}" fill="${fill}"/>`
+          text = isPaused ? 'Paused' : 'In Progress'
+          color = '#ffffff'
+        }
+        blocks += `<text x="${x + bw / 2}" y="${H / 2 + 4.2}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="${color}">${esc(text)}</text>`
+      })
+      const source =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
+        `<defs><clipPath id="c"><rect width="${W}" height="${H}" rx="${H / 2}"/></clipPath></defs>` +
+        `<g clip-path="url(#c)">${blocks}</g></svg>`
+
+      second = (
+        <Box paddingX={1} alignItems="center" marginBottom={1} marginTop={1}>
+          <Box flexShrink={0}>
+            <Text color={isPaused ? '#f59e0b' : '#a855f7'}>● </Text>
+          </Box>
+          <Box flexShrink={0}>
+            <Text bold>{label}  </Text>
+          </Box>
+          <Box flexGrow={1} flexShrink={1} minWidth={0}>
+            <Svg source={source} alt={`${label}, ${pct}%${isPaused ? ', paused' : ''}`} />
+          </Box>
+          <Text dimColor>  {pct}%  </Text>
+          <Text color={ORANGE}>×{list.length}</Text>
         </Box>
-        <Box flexShrink={0}>
-          <Text bold>{label}  </Text>
-        </Box>
-        <Box flexGrow={1} flexShrink={1} minWidth={0}>
-          <Svg source={source} alt={`${label}, ${pct}%${isPaused ? ', paused' : ''}`} />
-        </Box>
-        <Text dimColor>  {pct}%  </Text>
-        <Text color={ORANGE}>×{list.length}</Text>
-      </Box>
-    )
-    // The agent crabs (agent-crabs mod) sit in what is beneath, above the task bar.
-    return <Box flexDirection="column">{below}{row}</Box>
+      )
+    }
+
+    // Row one, then the working crabs (agent-crabs) that sit in what is beneath, then row two.
+    return <Box flexDirection="column">{first}{below}{second}</Box>
   })
 }

@@ -27,3 +27,5 @@ The bars stack above the prompt, so you can install any combination.
 **The bench.** agent-crabs counts how often each named agent is invoked on a PC. task-progress draws the five most used as sleeping crabs, each under a thought cloud of z's, each with its name, in the space between the usage bars and the Compact button. A crab leaves its place while its agent works (its working crab shows in the rows below) and returns when it finishes. The bench hides in a narrow chat.
 
 **Developer mods.** repo-status, stack-health, preflight and env-guard (the second row of the bar, 18-12-2026) are no longer drawn by task-progress and are not in the company marketplace. They stay in this repo to be repurposed or renamed.
+
+**Two rows, always.** Row one is the usage bars, the bench and the Compact button. Row two is a slim track that says "Ready for your next task" (option `idleMessage`) while nothing runs and fills with the task blocks while Claude works on a task with steps, so the bar never changes height.
