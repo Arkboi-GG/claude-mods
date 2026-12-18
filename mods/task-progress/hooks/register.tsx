@@ -139,10 +139,9 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
       (fill > 0 ? `<rect x="${x}" y="${Y}" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
       (passed === null
         ? ''
-        : // A playhead: a line through the bar with a small arrow above and below it.
+        : // A playhead: a line through the bar with a small arrow below it.
           `<g fill="#ffffff" stroke="#1f1f1f" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round">` +
-          `<rect x="${tickX - 1}" y="${Y - 2}" width="2" height="${H + 4}" rx="1"/>` +
-          `<path d="M${tickX - 4.5} 0.8 L${tickX + 4.5} 0.8 L${tickX} 6.2 Z"/>` +
+          `<rect x="${tickX - 1}" y="${Y - 3}" width="2" height="${H + 5}" rx="1"/>` +
           `<path d="M${tickX - 4.5} 29.2 L${tickX + 4.5} 29.2 L${tickX} 23.8 Z"/>` +
           `</g>`) +
       `<text x="${x + 10}" y="${Y + H / 2 + 4.2}" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${pct}%</text>` +
@@ -444,7 +443,7 @@ export const register: Register = (on, options) => {
         <Box position="absolute" display="none" right={0} bottom={2} paddingX={1} borderStyle="round" borderColor="#6b7280" hover={{ display: 'flex' }}>
           <Text>Compact this chat: a short summary to free up space</Text>
         </Box>
-        <Button key="compact" label={compactIcon} onPress={async () => {
+        <Button key="compact" variant="primary" hover={{ color: '#f472b6' }} onPress={async () => {
           // Runs as if "/compact <instructions>" was typed, once the session is idle. The
           // instructions are what a person would add by hand: keep what is needed to carry on.
           // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
@@ -453,7 +452,9 @@ export const register: Register = (on, options) => {
           } catch (err) {
             $.ui.toast(`Compact failed: ${String((err as Error)?.message ?? err)}`)
           }
-        }} />
+        }}>
+          <Text color="#a78bfa" bold>{compactIcon}</Text>
+        </Button>
       </Box>
     )
     let first: any
