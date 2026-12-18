@@ -54,24 +54,24 @@ function build(): string {
     const beat = 18 + Math.round(r() * 22)
     css += `.b${b}{animation:m${b} ${secs}s ease-in-out infinite alternate,p${b} ${beat}s ease-in-out infinite alternate}` +
       `@keyframes m${b}{to{transform:translate(${b % 2 ? -sway : sway}px,${slide}px)}}` +
-      `@keyframes p${b}{from{opacity:.55}to{opacity:1}}`
+      `@keyframes p${b}{from{opacity:.45}to{opacity:.85}}`
     field +=
       `<g class="b${b}">` +
       `<g fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7" transform="translate(0 4)">${dark}</g>` +
-      `<g fill="none" stroke="#d6cfc2" stroke-opacity=".3" stroke-width="1.7">${light}</g>` +
+      `<g fill="none" stroke="#d6cfc2" stroke-opacity=".16" stroke-width="1.6">${light}</g>` +
       `</g>`
   }
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">` +
     `<defs>` +
     `<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0.55">` +
-    `<stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset=".22" stop-color="#000" stop-opacity=".78"/>` +
+    `<stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset=".22" stop-color="#000" stop-opacity=".85"/>` +
     `<stop offset=".42" stop-color="#000" stop-opacity=".05"/><stop offset=".6" stop-color="#000" stop-opacity=".7"/>` +
     `<stop offset=".82" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>` +
     `<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>` +
     `</defs>` +
     `<style>${css}</style>` +
-    `<rect width="1600" height="900" fill="#060504"/>` +
+    `<rect width="1600" height="900" fill="#030303"/>` +
     `<g transform="rotate(-24 800 450)">${field}</g>` +
     `<rect width="1600" height="900" fill="url(#sweep)"/>` +
     `<rect width="1600" height="900" fill="url(#vig)"/>` +
