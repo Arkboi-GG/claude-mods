@@ -4,6 +4,7 @@ export type Usage = { context: number | null; limits: Array<{ label: string; per
 
 declare module 'claude-code' {
   interface PluginState {
+    'agent-crabs': { bench: Record<string, { favs: Array<{ name: string; outfit: string; uses: number }>; busy: string[] }> }
     'repo-status': { repo: Record<string, { branch: string; ahead: number; behind: number; changed: number; pr: string; prLong: string } | null>; gate: Record<string, boolean> }
     'stack-health': { dots: Record<string, Array<{ name: string; state: 'up' | 'down' | 'wait'; detail: string }>>; gate: Record<string, boolean> }
     preflight: { checks: Record<string, Array<{ name: string; state: 'idle' | 'running' | 'pass' | 'fail'; issues: number; at: number }>>; gate: Record<string, boolean> }

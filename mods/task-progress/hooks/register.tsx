@@ -261,6 +261,101 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
   return {
     source: `<svg xmlns="http://www.w3.org/2000/svg" width="${x}" height="30" viewBox="0 0 ${x} 30">${body}</svg>`,
     alt: alt.join(', '),
+    width: x,
+  }
+}
+
+// The bench: the agents this PC uses most (counted by agent-crabs), asleep in the space between the usage bars and the
+// Compact button, each with its name. A crab leaves its place while its agent works (agent-crabs draws it in the rows below).
+// The pixel art is the same crab as agent-crabs draws, with closed eyes and claws down.
+const BENCH_PALETTE: Record<string, string> = {
+  o: '#e2724a', d: '#b4512f', c: '#f4977a', w: '#ffffff', k: '#1a1a1a', R: '#dc2626', B: '#3b82f6', b: '#3b82f6',
+  g: '#9ca3af', N: '#1e3a8a', K: '#1f2937', Y: '#facc15', y: '#facc15', h: '#94a3b8', l: '#67e8f9', T: '#b08968',
+}
+const BENCH_BODY: Record<number, string> = {
+  4: '..oooooooooooo..',
+  5: '.oooooooooooooo.',
+  6: '.oo' + 'kk' + 'ooooo' + 'kk' + 'ooo' + '.',
+  7: '.oooooooooooooo.',
+  8: '..oooooooooooo..',
+  9: '..d.d.d..d.d.d..',
+  10: '.d.d.d....d.d.d.',
+}
+const BENCH_CLAWS: Record<number, string> = { 5: 'c.c' + '..........' + 'c.c', 6: 'ccc' + '..........' + 'ccc', 7: '.c' + '............' + 'c.' }
+const BENCH_OUTFITS: Record<string, Record<number, string>> = {
+  plain: {},
+  beret: { 1: '........R.......', 2: '.....RRRRRR.....', 3: '....RRRRRRRR....' },
+  hoodie: { 2: '.....BBBBBB.....', 3: '....BBBBBBBB....', 7: '.....gggggg.....', 8: '.....gggggg.....' },
+  postman: { 2: '.....NNNNNN.....', 3: '...NNNNNNNNNN...', 7: '......wwww......', 8: '......wddw......' },
+  grad: { 2: '..KKKKKKKKKKKK..', 3: '.....KKKKKK.Y...', 4: '............Y...' },
+  headset: { 2: '.....hhhhhh.....', 3: '....h......h....', 4: '...h........h...', 5: '...h........h...' },
+  magnifier: { 2: '......TTTT......', 3: '.....TTTTTT.....', 6: '.......ll.......', 7: '......l..l......', 8: '......l..l......', 9: '.......ll.......', 10: '..........T.....' },
+  megaphone: { 7: '...........yy...', 8: '...........yyy..', 9: '............yyy.' },
+  hardhat: { 1: '.......YY.......', 2: '.....YYYYYY.....', 3: '...YYYYYYYYYY...', 7: '..........bb....', 8: '..........bw....' },
+  explorer: { 1: '......TTTT......', 2: '.....TTTTTT.....', 3: '...TTTTTTTTTT...' },
+}
+const BENCH_SLOT = 46
+const BENCH_MAX = 7
+
+// The pixels of one sleeping crab as SVG rects on a 16 x 11 grid.
+function sleepingCrab(outfit: string): string {
+  const grid: string[][] = Array.from({ length: 11 }, () => Array(16).fill('.'))
+  const paint = (rows: Record<number, string>) => {
+    for (const [y, row] of Object.entries(rows)) {
+      for (let x = 0; x < 16; x++) if (row[x] && row[x] !== '.') grid[Number(y)][x] = row[x]
+    }
+  }
+  paint(BENCH_BODY)
+  paint(BENCH_CLAWS)
+  paint(BENCH_OUTFITS[outfit] ?? BENCH_OUTFITS.plain)
+  let rects = ''
+  for (let y = 0; y < 11; y++) {
+    let x = 0
+    while (x < 16) {
+      const ch = grid[y][x]
+      if (ch === '.' || !BENCH_PALETTE[ch]) {
+        x++
+        continue
+      }
+      let run = 1
+      while (x + run < 16 && grid[y][x + run] === ch) run++
+      rects += '<rect x="' + x + '" y="' + y + '" width="' + run + '" height="1" fill="' + BENCH_PALETTE[ch] + '"/>'
+      x += run
+    }
+  }
+  return rects
+}
+
+// One SVG with a slot per favourite; the slot of an agent that is working stays empty.
+function benchSvg(favs: Array<{ name: string; outfit: string }>, busy: string[], n: number) {
+  const width = n * BENCH_SLOT
+  let body = ''
+  const asleep: string[] = []
+  for (let i = 0; i < n; i++) {
+    const f = favs[i]
+    if (busy.includes(f.name.toLowerCase())) continue
+    asleep.push(f.name)
+    const cx = i * BENCH_SLOT + BENCH_SLOT / 2
+    const label = f.name.length > 8 ? f.name.slice(0, 7) + '…' : f.name
+    body +=
+      '<g opacity=".85" shape-rendering="crispEdges" transform="translate(' + (cx - 16) + ' 1) scale(2)">' + sleepingCrab(f.outfit) + '</g>' +
+      '<text x="' + (cx + 13) + '" y="7" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="#8b8fa8">z</text>' +
+      '<text x="' + cx + '" y="35" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#a4a9c4">' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'
+  }
+  return {
+    source: '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="38" viewBox="0 0 ' + width + ' 38">' + body + '</svg>',
+    alt: asleep.length ? 'Resting agents: ' + asleep.join(', ') : 'No resting agents',
+    width,
+  }
+}
+
+// What agent-crabs publishes for this session: the agents used most on this PC, and which are working now.
+async function readBench($: any): Promise<{ favs: Array<{ name: string; outfit: string }>; busy: string[] } | null> {
+  try {
+    const all = (await $.state.get({ plugin: 'agent-crabs', key: 'bench' } as const)).value
+    return all?.[await sid($)] ?? null
+  } catch {
+    return null
   }
 }
 
@@ -423,6 +518,10 @@ export const register: Register = (on, options) => {
         return <Box flexDirection="column">{wait}{below}{dev}</Box>
       }
       const rings = ringsSvg(meters, e.props.bodyColumns, idleNow)
+      // The bench of sleeping favourites fills the space between the bars and the button; it hides in a narrow chat.
+      const benchData = e.props.bodyColumns >= 90 ? await readBench($) : null
+      const benchSlots = benchData ? Math.max(0, Math.min(BENCH_MAX, benchData.favs.length, Math.floor((e.props.bodyColumns * 8 - rings.width - 130) / BENCH_SLOT))) : 0
+      const bench = benchData && benchSlots > 0 ? benchSvg(benchData.favs, benchData.busy, benchSlots) : null
       // Wraps when the chat is too narrow for both, so the button drops below the rings
       // instead of being clipped.
       const idle = (
@@ -430,6 +529,11 @@ export const register: Register = (on, options) => {
           <Box flexShrink={0}>
             <Svg source={rings.source} alt={rings.alt} />
           </Box>
+          {bench ? (
+            <Box flexGrow={1} justifyContent="center" flexShrink={0}>
+              <Svg source={bench.source} alt={bench.alt} />
+            </Box>
+          ) : null}
           <Box flexShrink={0}>
           <Button key="compact" label="Compact" onPress={async () => {
             // Runs as if "/compact <instructions>" was typed, once the session is idle. The

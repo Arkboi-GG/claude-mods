@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import type { Crab, Stage } from '../types'
+import type { Bench, Crab, Stage } from '../types'
 
 // Every session keeps its own crabs: the value is a map keyed by the session id.
 const crabsAtom = atom({ plugin: 'agent-crabs', key: 'crabs' } as const, {} as Record<string, Record<string, Crab>>)
@@ -14,6 +14,34 @@ async function sid($: any): Promise<string> {
   }
 }
 const tickAtom = atom({ plugin: 'agent-crabs', key: 'tick' } as const, 0)
+
+// The agents this PC uses most, and which of them are working now. task-progress reads this to draw the bench of
+// sleeping crabs next to the usage bars: a crab leaves the bench while its agent works.
+const benchAtom = atom({ plugin: 'agent-crabs', key: 'bench' } as const, {} as Record<string, Bench>)
+
+const BENCH_SIZE = 7
+
+// How many times each named agent was invoked on this PC (kept across sessions): { 'olivia': { name: 'Olivia', uses: 12 } }.
+async function loadUses($: any): Promise<Record<string, { name: string; uses: number }>> {
+  try {
+    const raw = await $.store.get('uses')
+    return raw && typeof raw === 'object' ? (raw as Record<string, { name: string; uses: number }>) : {}
+  } catch {
+    return {}
+  }
+}
+
+async function countUse($: any, name: string): Promise<Record<string, { name: string; uses: number }>> {
+  const uses = await loadUses($)
+  const key = name.toLowerCase()
+  uses[key] = { name: uses[key]?.name ?? name, uses: (uses[key]?.uses ?? 0) + 1 }
+  try {
+    await $.store.set('uses', uses)
+  } catch {
+    // the count is a nicety: keep going without it
+  }
+  return uses
+}
 
 const ORANGE = '#fb923c'
 
@@ -218,6 +246,24 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     const sessionId = await sid($)
+    let uses = await loadUses($)
+    // Agents already counted in this session, so a crab that is redrawn is not counted twice.
+    const counted = new Set<string>()
+    const topAgents = () =>
+      Object.values(uses)
+        .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name))
+        .slice(0, BENCH_SIZE)
+        .map(u => ({ name: u.name, outfit: outfits[u.name.toLowerCase()] ?? 'plain', uses: u.uses }))
+    const publish = async (out: Record<string, Crab>) => {
+      const bench: Bench = {
+        favs: topAgents(),
+        busy: Object.values(out)
+          .filter(c => c.state === 'running' && c.name)
+          .map(c => c.name.toLowerCase()),
+      }
+      await update($, benchAtom, p => (JSON.stringify(p[sessionId]) === JSON.stringify(bench) ? p : { ...p, [sessionId]: bench }))
+    }
+    await publish({})
     const poll = async () => {
       try {
         const list = await $.agent.list()
@@ -237,6 +283,10 @@ export const register: Register = (on, options) => {
           }
           const old = prev[a.id]
           const base: Crab = old ?? { ...describe(a), startedAt: now, state }
+          if (!old && !counted.has(a.id) && a.type === 'general-purpose' && base.name) {
+            counted.add(a.id)
+            uses = await countUse($, base.name)
+          }
           out[a.id] = {
             ...base,
             state,
@@ -256,6 +306,7 @@ export const register: Register = (on, options) => {
           }
         }
         await update($, crabsAtom, p => (JSON.stringify(p[sessionId] ?? {}) === JSON.stringify(out) ? p : { ...p, [sessionId]: out }))
+        await publish(out)
         // Once a second while there are crabs, so claws move and the timers count.
         if (Object.keys(out).length > 0) await update($, tickAtom, n => n + 1)
       } catch {
