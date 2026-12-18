@@ -273,11 +273,12 @@ const BENCH_PALETTE: Record<string, string> = {
   g: '#9ca3af', N: '#1e3a8a', K: '#1f2937', Y: '#facc15', y: '#facc15', h: '#94a3b8', l: '#67e8f9', T: '#b08968',
 }
 const BENCH_BODY: Record<number, string> = {
+  3: '...oooooooooo...',
   4: '..oooooooooooo..',
-  5: '.oooooooooooooo.',
-  6: '.oo' + 'kk' + 'ooooo' + 'kk' + 'ooo' + '.',
-  7: '.oooooooooooooo.',
-  8: '..oooooooooooo..',
+  5: '..oo' + 'kk' + 'oooo' + 'kk' + 'oo' + '..',
+  6: '..oooooooooooo..',
+  7: '..oooooooooooo..',
+  8: '...oooooooooo...',
   9: '..d.d.d..d.d.d..',
   10: '.d.d.d....d.d.d.',
 }
@@ -294,8 +295,9 @@ const BENCH_OUTFITS: Record<string, Record<number, string>> = {
   hardhat: { 1: '.......YY.......', 2: '.....YYYYYY.....', 3: '...YYYYYYYYYY...', 7: '..........bb....', 8: '..........bw....' },
   explorer: { 1: '......TTTT......', 2: '.....TTTTTT.....', 3: '...TTTTTTTTTT...' },
 }
-const BENCH_SLOT = 46
-const BENCH_MAX = 7
+const BENCH_SLOT = 52
+const BENCH_MAX = 5
+const BENCH_HEIGHT = 52
 
 // The pixels of one sleeping crab as SVG rects on a 16 x 11 grid.
 function sleepingCrab(outfit: string): string {
@@ -326,9 +328,11 @@ function sleepingCrab(outfit: string): string {
   return rects
 }
 
-// One SVG with a slot per favourite; the slot of an agent that is working stays empty.
+// One SVG with a slot per favourite; the slot of an agent that is working stays empty. Each sleeping crab has a small
+// thought cloud of z's above it and its name below. The size is exact (whole CSS pixels), so the pixels stay square.
 function benchSvg(favs: Array<{ name: string; outfit: string }>, busy: string[], n: number) {
   const width = n * BENCH_SLOT
+  const height = BENCH_HEIGHT
   let body = ''
   const asleep: string[] = []
   for (let i = 0; i < n; i++) {
@@ -337,15 +341,28 @@ function benchSvg(favs: Array<{ name: string; outfit: string }>, busy: string[],
     asleep.push(f.name)
     const cx = i * BENCH_SLOT + BENCH_SLOT / 2
     const label = f.name.length > 8 ? f.name.slice(0, 7) + '…' : f.name
+    const cl = cx - 1 // the cloud's left edge
     body +=
-      '<g opacity=".85" shape-rendering="crispEdges" transform="translate(' + (cx - 16) + ' 1) scale(2)">' + sleepingCrab(f.outfit) + '</g>' +
-      '<text x="' + (cx + 13) + '" y="7" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="#8b8fa8">z</text>' +
-      '<text x="' + cx + '" y="35" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#a4a9c4">' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'
+      // the crab, pixel for pixel at 2 x 2
+      '<g opacity=".9" shape-rendering="crispEdges" transform="translate(' + (cx - 16) + ' 15) scale(2)">' + sleepingCrab(f.outfit) + '</g>' +
+      // the thought cloud: three puffs and a base, one soft colour, with two dots leading down to the crab
+      '<g fill="#c7cbe6" fill-opacity=".30">' +
+      '<circle cx="' + (cl + 7) + '" cy="6" r="4.6"/><circle cx="' + (cl + 14) + '" cy="4.6" r="5"/><circle cx="' + (cl + 20) + '" cy="6.4" r="4.2"/>' +
+      '<rect x="' + (cl + 4) + '" y="6" width="20" height="5.6" rx="2.8"/>' +
+      '<circle cx="' + (cl + 3) + '" cy="13" r="1.5"/><circle cx="' + (cl + 0.5) + '" cy="15.6" r="1"/>' +
+      '</g>' +
+      '<g font-family="system-ui,sans-serif" font-weight="700" fill="#e9ebfb">' +
+      '<text x="' + (cl + 5) + '" y="9.4" font-size="6">z</text>' +
+      '<text x="' + (cl + 10.4) + '" y="9.4" font-size="8">z</text>' +
+      '<text x="' + (cl + 16.6) + '" y="9.4" font-size="10">Z</text>' +
+      '</g>' +
+      '<text x="' + cx + '" y="' + (height - 3.5) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#a4a9c4">' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'
   }
   return {
-    source: '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="38" viewBox="0 0 ' + width + ' 38">' + body + '</svg>',
+    source: '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' + body + '</svg>',
     alt: asleep.length ? 'Resting agents: ' + asleep.join(', ') : 'No resting agents',
     width,
+    height,
   }
 }
 
@@ -531,7 +548,7 @@ export const register: Register = (on, options) => {
           </Box>
           {bench ? (
             <Box flexGrow={1} justifyContent="center" flexShrink={0}>
-              <Svg source={bench.source} alt={bench.alt} />
+              <Svg source={bench.source} alt={bench.alt} width={bench.width} height={bench.height} />
             </Box>
           ) : null}
           <Box flexShrink={0}>

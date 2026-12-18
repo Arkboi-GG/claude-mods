@@ -19,7 +19,7 @@ const tickAtom = atom({ plugin: 'agent-crabs', key: 'tick' } as const, 0)
 // sleeping crabs next to the usage bars: a crab leaves the bench while its agent works.
 const benchAtom = atom({ plugin: 'agent-crabs', key: 'bench' } as const, {} as Record<string, Bench>)
 
-const BENCH_SIZE = 7
+const BENCH_SIZE = 5
 
 // How many times each named agent was invoked on this PC (kept across sessions): { 'olivia': { name: 'Olivia', uses: 12 } }.
 async function loadUses($: any): Promise<Record<string, { name: string; uses: number }>> {
