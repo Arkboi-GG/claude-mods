@@ -305,7 +305,7 @@ const DEFAULT_COMPACT_FOCUS =
 export const register: Register = (on, options) => {
   const compactFocus = String(options.compactInstructions ?? '').trim() || DEFAULT_COMPACT_FOCUS
   // What the empty second row says while no task runs.
-  const idleMessage = String(options.idleMessage ?? '').trim() || 'Ready for your next task'
+  const idleMessage = String(options.idleMessage ?? '').trim() || 'Give me a new task and see what happens'
 
   on('session.start', async ($, e, next) => {
     $.ui.toast('task-progress loaded')
