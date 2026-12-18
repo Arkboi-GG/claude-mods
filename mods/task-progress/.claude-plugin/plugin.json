@@ -1,6 +1,6 @@
 {
   "name": "task-progress",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "A bar above the prompt: gradient task progress while Claude works, usage rings (context, 5h, 7d) while idle.",
   "types": "./types/index.d.ts",
   "userConfig": {
@@ -13,7 +13,7 @@
     "idleMessage": {
       "type": "string",
       "title": "Empty task bar message",
-      "description": "What the empty second row says while no task is running. Leave empty for the default: Give me a new task and see what happens.",
+      "description": "What the empty second row says while no task is running. Leave empty for the default: No tasks are running at this time.",
       "default": ""
     },
     "compactIcon": {

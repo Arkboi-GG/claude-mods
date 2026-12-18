@@ -323,7 +323,7 @@ export const register: Register = (on, options) => {
   // The Compact button is one icon; this is the glyph (a setting, so another one can be tried without code).
   const compactIcon = String(options.compactIcon ?? '').trim() || '⇳'
   // What the empty second row says while no task runs.
-  const idleMessage = String(options.idleMessage ?? '').trim() || 'Give me a new task and see what happens'
+  const idleMessage = String(options.idleMessage ?? '').trim() || 'No tasks are running at this time'
 
   on('session.start', async ($, e, next) => {
     $.ui.toast('task-progress loaded')

@@ -30,4 +30,4 @@ The bars stack above the prompt, so you can install any combination.
 
 **Compact icon.** The Compact button is a single icon (option `compactIcon`, default ⇳) with a note over it on hover.
 
-**Two rows, always.** Row one is the usage bars, the bench and the Compact button. Row two is a slim track that says "Give me a new task and see what happens" (option `idleMessage`) while nothing runs and fills with the task blocks while Claude works on a task with steps, so the bar never changes height.
+**Two rows, always.** Row one is the usage bars, the bench and the Compact button. Row two is a slim track that says "No tasks are running at this time" (option `idleMessage`) while nothing runs and fills with the task blocks while Claude works on a task with steps, so the bar never changes height.
