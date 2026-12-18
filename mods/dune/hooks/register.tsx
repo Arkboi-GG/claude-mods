@@ -1,8 +1,9 @@
 import type { Register } from 'claude-code'
 
-// Close-up sand ripples in the dark: many thin wavy crests catching a little light, drifting very slowly. The field is
+// Dark carbon-like ripples: matte black with a cool sheen along the crests.
+// (Close-up sand ripples in the dark: many thin wavy crests catching a little light, drifting very slowly. The field is
 // drawn tilted, in bands that each sway and brighten on their own slow beat, so the light seems to move over the sand.
-// Wide soft patches of shade lie over it, like the light falling across a dune.
+// Wide soft patches of shade lie over it, like the light falling across a dune.)
 
 // A small seeded random, so the ripples are the same every time.
 function rng(seed: number): () => number {
@@ -57,8 +58,8 @@ function build(): string {
       `@keyframes p${b}{from{opacity:.45}to{opacity:.85}}`
     field +=
       `<g class="b${b}">` +
-      `<g fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7" transform="translate(0 4)">${dark}</g>` +
-      `<g fill="none" stroke="#d6cfc2" stroke-opacity=".16" stroke-width="1.6">${light}</g>` +
+      `<g fill="none" stroke="#000" stroke-opacity=".7" stroke-width="9" transform="translate(0 4)">${dark}</g>` +
+      `<g fill="none" stroke="#aab3be" stroke-opacity=".1" stroke-width="2">${light}</g>` +
       `</g>`
   }
   return (
@@ -71,7 +72,7 @@ function build(): string {
     `<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>` +
     `</defs>` +
     `<style>${css}</style>` +
-    `<rect width="1600" height="900" fill="#030303"/>` +
+    `<rect width="1600" height="900" fill="#020203"/>` +
     `<g transform="rotate(-24 800 450)">${field}</g>` +
     `<rect width="1600" height="900" fill="url(#sweep)"/>` +
     `<rect width="1600" height="900" fill="url(#vig)"/>` +
