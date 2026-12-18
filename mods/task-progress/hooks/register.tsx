@@ -527,9 +527,18 @@ export const register: Register = (on, options) => {
       const meters = u.limits
       const { Box, Button, Svg, Text } = $.ui.resolve(e)
       if (meters.length === 0) {
+        // No usage figures yet (they come with the first reply of a session): the bench of sleeping favourites already shows.
+        const waitData = e.props.bodyColumns >= 90 ? await readBench($) : null
+        const waitSlots = waitData ? Math.max(0, Math.min(BENCH_MAX, waitData.favs.length, Math.floor((e.props.bodyColumns * 8 - 330) / BENCH_SLOT))) : 0
+        const waitBench = waitData && waitSlots > 0 ? benchSvg(waitData.favs, waitData.busy, waitSlots) : null
         const wait = (
-          <Box paddingX={1}>
+          <Box paddingX={1} alignItems="center" justifyContent="space-between">
             <Text dimColor>usage: waiting for the first reading</Text>
+            {waitBench ? (
+              <Box flexShrink={0}>
+                <Svg source={waitBench.source} alt={waitBench.alt} width={waitBench.width} height={waitBench.height} />
+              </Box>
+            ) : null}
           </Box>
         )
         return <Box flexDirection="column">{wait}{below}{dev}</Box>
