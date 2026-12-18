@@ -38,6 +38,11 @@
       "name": "delta-rules",
       "source": "./mods/delta-rules",
       "description": "House rules for how Claude replies, built up one rule at a time from the word delta."
+    },
+    {
+      "name": "dune",
+      "source": "./mods/dune",
+      "description": "A slow animated backdrop of very dark sand waves behind the whole desktop window."
     }
   ]
 }
