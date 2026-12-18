@@ -281,7 +281,24 @@ async function refreshUsage($: any) {
       }),
     }
     const id = await sid($)
-    await update($, usage, p => (JSON.stringify(p[id]) === JSON.stringify(snap) ? p : { ...p, [id]: snap }))
+    if (snap.limits.length > 0) {
+      await update($, usage, p => (JSON.stringify(p[id]) === JSON.stringify(snap) ? p : { ...p, [id]: snap }))
+      try {
+        await $.store.set('lastUsage', snap)
+      } catch {
+        // the saved reading is a nicety
+      }
+    } else if (!((await read($, usage))[id]?.limits.length)) {
+      // No reading yet in this session (the first reply brings it): show the last one from before, for the windows still open.
+      try {
+        const saved = (await $.store.get('lastUsage')) as Usage | undefined
+        const now = Date.now()
+        const kept = (saved?.limits ?? []).filter(l => l.resetsAt === undefined || l.resetsAt > now)
+        if (kept.length > 0) await update($, usage, p => ({ ...p, [id]: { context: null, limits: kept } }))
+      } catch {
+        // nothing saved yet
+      }
+    }
     // The time left changes with the clock, not with the reading: redraw once a minute.
     await update($, tick, n => n + 1)
   } catch {
@@ -421,6 +438,24 @@ export const register: Register = (on, options) => {
 
     // ROW ONE, always there: the usage bars, the bench of sleeping favourites and the Compact button.
     const benchData = cols >= 90 ? await readBench($) : null
+    // An icon instead of a word. The note appears over it while the pointer is on it (no reflow: it is drawn out of the flow).
+    const compactBtn = (
+          <Box key="compact-wrap" flexShrink={0}>
+        <Box position="absolute" display="none" right={0} bottom={2} paddingX={1} borderStyle="round" borderColor="#6b7280" hover={{ display: 'flex' }}>
+          <Text>Compact this chat: a short summary to free up space</Text>
+        </Box>
+        <Button key="compact" label={compactIcon} onPress={async () => {
+          // Runs as if "/compact <instructions>" was typed, once the session is idle. The
+          // instructions are what a person would add by hand: keep what is needed to carry on.
+          // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
+          try {
+            await $.command.run({ command: 'compact', args: compactFocus })
+          } catch (err) {
+            $.ui.toast(`Compact failed: ${String((err as Error)?.message ?? err)}`)
+          }
+        }} />
+      </Box>
+    )
     let first: any
     if (meters.length === 0) {
       // No usage figures yet (they come with the first reply of a session): the bench of sleeping favourites already shows.
@@ -434,6 +469,7 @@ export const register: Register = (on, options) => {
               <Svg source={waitBench.source} alt={waitBench.alt} width={waitBench.width} height={waitBench.height} />
             </Box>
           ) : null}
+          {compactBtn}
         </Box>
       )
     } else {
@@ -452,22 +488,7 @@ export const register: Register = (on, options) => {
               <Svg source={bench.source} alt={bench.alt} width={bench.width} height={bench.height} />
             </Box>
           ) : null}
-          {/* An icon instead of a word. The note appears over it while the pointer is on it (no reflow: it is drawn out of the flow). */}
-          <Box key="compact-wrap" flexShrink={0}>
-            <Box position="absolute" display="none" right={0} bottom={2} paddingX={1} borderStyle="round" borderColor="#6b7280" hover={{ display: 'flex' }}>
-              <Text>Compact this chat: a short summary to free up space</Text>
-            </Box>
-            <Button key="compact" label={compactIcon} onPress={async () => {
-              // Runs as if "/compact <instructions>" was typed, once the session is idle. The
-              // instructions are what a person would add by hand: keep what is needed to carry on.
-              // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
-              try {
-                await $.command.run({ command: 'compact', args: compactFocus })
-              } catch (err) {
-                $.ui.toast(`Compact failed: ${String((err as Error)?.message ?? err)}`)
-              }
-            }} />
-          </Box>
+          {compactBtn}
         </Box>
       )
     }
