@@ -474,7 +474,7 @@ export const register: Register = (on, options) => {
     } else {
       const rings = ringsSvg(meters, cols, idleNow)
       // The bench fills the space between the bars and the button; it hides in a narrow chat.
-      const slots = benchData ? Math.max(0, Math.min(BENCH_MAX, benchData.favs.length, Math.floor((cols * 8 - rings.width - 130) / BENCH_SLOT))) : 0
+      const slots = benchData ? Math.max(0, Math.min(BENCH_MAX, benchData.favs.length, Math.floor((cols * 8 - rings.width - 75) / BENCH_SLOT))) : 0
       const bench = benchData && slots > 0 ? benchSvg(benchData.favs, benchData.busy, slots) : null
       // Wraps when the chat is too narrow for all three, so the button drops below instead of being clipped.
       first = (
