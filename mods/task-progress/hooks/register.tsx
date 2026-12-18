@@ -436,7 +436,7 @@ export const register: Register = (on, options) => {
     const cols = e.props.bodyColumns
 
     // ROW ONE, always there: the usage bars, the bench of sleeping favourites and the Compact button.
-    const benchData = cols >= 90 ? await readBench($) : null
+    const benchData = cols >= 50 ? await readBench($) : null
     // An icon instead of a word. The note appears over it while the pointer is on it (no reflow: it is drawn out of the flow).
     const compactBtn = (
           <Box key="compact-wrap" flexShrink={0}>
