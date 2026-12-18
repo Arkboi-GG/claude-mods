@@ -51,15 +51,15 @@ function build(): string {
     }
     const sway = 14 + Math.round(r() * 22)
     const slide = 18 + Math.round(r() * 30)
-    const secs = 34 + Math.round(r() * 40)
-    const beat = 18 + Math.round(r() * 22)
+    const secs = 70 + Math.round(r() * 60)
+    const beat = 40 + Math.round(r() * 40)
     css += `.b${b}{animation:m${b} ${secs}s ease-in-out infinite alternate,p${b} ${beat}s ease-in-out infinite alternate}` +
       `@keyframes m${b}{to{transform:translate(${b % 2 ? -sway : sway}px,${slide}px)}}` +
-      `@keyframes p${b}{from{opacity:.45}to{opacity:.85}}`
+      `@keyframes p${b}{from{opacity:.7}to{opacity:1}}`
     field +=
       `<g class="b${b}">` +
-      `<g fill="none" stroke="#000" stroke-opacity=".7" stroke-width="9" transform="translate(0 4)">${dark}</g>` +
-      `<g fill="none" stroke="#aab3be" stroke-opacity=".1" stroke-width="2">${light}</g>` +
+      `<g fill="none" stroke="#000" stroke-opacity=".45" stroke-width="9" transform="translate(0 4)">${dark}</g>` +
+      `<g fill="none" stroke="#8d97a3" stroke-opacity=".04" stroke-width="2.6">${light}</g>` +
       `</g>`
   }
   return (
