@@ -19,3 +19,7 @@ The bars stack above the prompt, so you can install any combination.
 - **preflight**: a live pre-commit checklist. After Claude edits files it re-runs your typecheck/lint (auto-detected, or set `checks`) and shows pass/fail with an error count.
 - **env-guard**: a green `LOCAL` badge that turns red `PROD` when a tool call matches your production patterns, and toasts when it happens.
 - **agent-crabs**: a pixel-art crab for every running subagent, dressed for its role (beret, hard hat, postman cap and more), with the agent's name, what it is working on and a timer. Finished crabs cheer and leave after a few seconds; failed ones turn grey. Name an agent by starting the Agent call's description with `Name: `, e.g. `Olivia: rewrite welcome email`; map names to outfits with the `outfits` option. While an agent runs, a playful stage word (Waking up, Analyzing, Cooking, Wrapping up) follows what its tool calls show it doing; "Wrapping up" is a guess, since an agent reports no progress.
+
+## Company marketplace (cortex share)
+
+`node scripts/publish-to-cortex.mjs` mirrors `mods/` into `\\192.168.21.201\cortex\Marketplace` as a plain folder marketplace named `cortex`. PCs declare it once in `settings.json` (`extraKnownMarketplaces` with source `directory`, plus `enabledPlugins` entries like `task-progress@cortex`) and load the plugins from the folder in place, so a change published there reaches them at their next session start.
