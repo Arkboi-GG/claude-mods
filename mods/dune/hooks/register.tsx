@@ -1,40 +1,80 @@
 import type { Register } from 'claude-code'
 
-// Very dark sand dunes, drifting slowly. Each layer is one wave drawn wider than the window and slid sideways by a whole
-// number of its own periods, so the loop has no seam. Back layers are paler and slower, front layers darker and faster.
-type Layer = { y: number; amp: number; period: number; color: string; edge: string; seconds: number; reverse?: boolean }
+// Close-up sand ripples in the dark: many thin wavy crests catching a little light, drifting very slowly. The field is
+// drawn tilted, in bands that each sway and brighten on their own slow beat, so the light seems to move over the sand.
+// Wide soft patches of shade lie over it, like the light falling across a dune.
 
-const LAYERS: Layer[] = [
-  { y: 430, amp: 34, period: 800, color: '#16100a', edge: '#2b2014', seconds: 160 },
-  { y: 540, amp: 44, period: 1000, color: '#1b140c', edge: '#33261a', seconds: 130, reverse: true },
-  { y: 650, amp: 52, period: 640, color: '#221810', edge: '#3b2c1d', seconds: 105 },
-  { y: 760, amp: 60, period: 880, color: '#2a1e13', edge: '#46341f', seconds: 85, reverse: true },
-]
+// A small seeded random, so the ripples are the same every time.
+function rng(seed: number): () => number {
+  let s = seed
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296
+    return s / 4294967296
+  }
+}
 
-// One closed wave: a hump, then mirrored humps (q then t), at least two window widths wide, down to the bottom edge.
-function wave(l: Layer): string {
-  const half = l.period / 2
-  const segments = Math.ceil(3400 / half)
-  let d = `M0 ${l.y} q${half / 2} ${-l.amp * 2} ${half} 0`
-  for (let i = 1; i < segments; i++) d += ` t${half} 0`
-  return `${d} V900 H0Z`
+const LINE_GAP = 34
+const FIRST = -560
+const LAST = 1500
+const BANDS = 8
+const SEG = 150
+const FROM = -500
+const TO = 2100
+
+// One ripple crest: a long sinuous line, each hump a different size.
+function crest(y: number, r: () => number): string {
+  let d = `M${FROM + Math.round(r() * 60)} ${y}`
+  let up = r() > 0.5
+  for (let x = FROM; x < TO; x += SEG) {
+    const bend = (6 + r() * 16) * (up ? -1 : 1)
+    d += `q${SEG / 2} ${bend.toFixed(1)} ${SEG} ${(r() * 5 - 2.5).toFixed(1)}`
+    up = !up
+  }
+  return d
 }
 
 function build(): string {
+  const r = rng(7)
   let css = ''
-  let body = ''
-  LAYERS.forEach((l, i) => {
-    const shift = l.period * Math.ceil(1600 / l.period)
-    css += `.w${i}{animation:s${i} ${l.seconds}s linear infinite${l.reverse ? ' reverse' : ''}}@keyframes s${i}{to{transform:translateX(-${shift}px)}}`
-    body += `<path class="w${i}" d="${wave(l)}" fill="${l.color}" stroke="${l.edge}" stroke-width="1.4"/>`
-  })
+  let field = ''
+  const total = Math.ceil((LAST - FIRST) / LINE_GAP)
+  const perBand = Math.ceil(total / BANDS)
+  for (let b = 0; b < BANDS; b++) {
+    let dark = ''
+    let light = ''
+    for (let i = 0; i < perBand; i++) {
+      const y = FIRST + (b * perBand + i) * LINE_GAP + Math.round(r() * 8)
+      const d = crest(y, r)
+      dark += `<path d="${d}"/>`
+      light += `<path d="${d}"/>`
+    }
+    const sway = 14 + Math.round(r() * 22)
+    const slide = 18 + Math.round(r() * 30)
+    const secs = 34 + Math.round(r() * 40)
+    const beat = 18 + Math.round(r() * 22)
+    css += `.b${b}{animation:m${b} ${secs}s ease-in-out infinite alternate,p${b} ${beat}s ease-in-out infinite alternate}` +
+      `@keyframes m${b}{to{transform:translate(${b % 2 ? -sway : sway}px,${slide}px)}}` +
+      `@keyframes p${b}{from{opacity:.55}to{opacity:1}}`
+    field +=
+      `<g class="b${b}">` +
+      `<g fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7" transform="translate(0 4)">${dark}</g>` +
+      `<g fill="none" stroke="#d6cfc2" stroke-opacity=".3" stroke-width="1.7">${light}</g>` +
+      `</g>`
+  }
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">` +
-    `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070503"/><stop offset="1" stop-color="#15100a"/></linearGradient>` +
-    `<radialGradient id="glow" cx="75%" cy="14%" r="60%"><stop offset="0" stop-color="#4a3520" stop-opacity=".28"/><stop offset="1" stop-color="#4a3520" stop-opacity="0"/></radialGradient></defs>` +
+    `<defs>` +
+    `<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0.55">` +
+    `<stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset=".22" stop-color="#000" stop-opacity=".78"/>` +
+    `<stop offset=".42" stop-color="#000" stop-opacity=".05"/><stop offset=".6" stop-color="#000" stop-opacity=".7"/>` +
+    `<stop offset=".82" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>` +
+    `<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>` +
+    `</defs>` +
     `<style>${css}</style>` +
-    `<rect width="1600" height="900" fill="url(#sky)"/><rect width="1600" height="900" fill="url(#glow)"/>` +
-    body +
+    `<rect width="1600" height="900" fill="#060504"/>` +
+    `<g transform="rotate(-24 800 450)">${field}</g>` +
+    `<rect width="1600" height="900" fill="url(#sweep)"/>` +
+    `<rect width="1600" height="900" fill="url(#vig)"/>` +
     `</svg>`
   )
 }
@@ -53,6 +93,6 @@ export const register: Register = on => {
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     const { Svg } = $.ui.resolve(e)
-    return <Svg source={SCENE} alt="Slow, very dark sand waves" />
+    return <Svg source={SCENE} alt="Slow, very dark sand ripples" />
   })
 }

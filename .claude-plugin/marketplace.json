@@ -42,7 +42,7 @@
     {
       "name": "dune",
       "source": "./mods/dune",
-      "description": "A slow animated backdrop of very dark sand waves behind the whole desktop window."
+      "description": "A slow animated backdrop of very dark sand ripples behind the whole desktop window."
     }
   ]
 }
