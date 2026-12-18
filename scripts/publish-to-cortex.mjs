@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url'
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DEST = process.argv[2] ?? '\\\\192.168.21.201\\cortex\\Marketplace'
 const NAME = 'cortex'
+// Only these mods go to colleagues. The developer mods (repo-status, stack-health, preflight, env-guard) stay in the repo.
+const PUBLISH = ['task-progress', 'agent-crabs']
 
 // Mirror mods/ (skip anything that is not part of a mod).
 function mirror(from, to) {
@@ -28,10 +30,15 @@ function mirror(from, to) {
   }
 }
 
-mirror(path.join(repo, 'mods'), path.join(DEST, 'mods'))
+fs.mkdirSync(path.join(DEST, 'mods'), { recursive: true })
+for (const name of PUBLISH) mirror(path.join(repo, 'mods', name), path.join(DEST, 'mods', name))
+for (const e of fs.readdirSync(path.join(DEST, 'mods'), { withFileTypes: true })) {
+  if (!PUBLISH.includes(e.name)) fs.rmSync(path.join(DEST, 'mods', e.name), { recursive: true, force: true })
+}
 
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, '.claude-plugin', 'marketplace.json'), 'utf8'))
 manifest.name = NAME
+manifest.plugins = manifest.plugins.filter(p => PUBLISH.includes(p.name))
 manifest.description = "E-School's Claude Code mods. Declared in each PC's settings, loaded from this folder."
 fs.mkdirSync(path.join(DEST, '.claude-plugin'), { recursive: true })
 fs.writeFileSync(path.join(DEST, '.claude-plugin', 'marketplace.json'), JSON.stringify(manifest, null, 2) + '\n')
