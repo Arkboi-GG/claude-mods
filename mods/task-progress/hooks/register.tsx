@@ -130,25 +130,21 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
     // Green up to 50%, amber up to 75%, orange up to 90%, red from 91%.
     const color = pct >= 91 ? '#ef4444' : pct > 75 ? '#f97316' : pct > 50 ? '#f59e0b' : '#22c55e'
     const fill = pct === 0 ? 0 : Math.max(H, (BAR * pct) / 100)
-    // Pace marker: a tick where the window's own time stands. A fill past the tick means the limit is used faster than time passes.
+    // Rested bar (like rested XP in WoW): a blue shadow from the end of the fill to where the window's own time stands.
+    // It is the allowance not yet spent at an even pace; once the fill passes that point, the shadow is gone.
     const span = WINDOW_MS[m.label]
     const passed = left && span && m.resetsAt ? Math.max(0, Math.min(1, 1 - (m.resetsAt - now) / span)) : null
-    const tickX = passed === null ? 0 : x + Math.max(4, Math.min(BAR - 4, BAR * passed))
+    const restW = passed === null ? 0 : Math.max(0, Math.min(BAR, BAR * passed))
+    const showRest = restW > fill + 1
     body +=
       `<rect x="${x}" y="${Y}" width="${BAR}" height="${H}" rx="${H / 2}" fill="#8b8b9b" fill-opacity=".28"/>` +
+      (showRest ? `<rect x="${x}" y="${Y}" width="${Math.max(H, restW)}" height="${H}" rx="${H / 2}" fill="#3b82f6" fill-opacity=".28"/>` : '') +
       (fill > 0 ? `<rect x="${x}" y="${Y}" width="${fill}" height="${H}" rx="${H / 2}" fill="${color}"/>` : '') +
-      (passed === null
-        ? ''
-        : // A playhead: a line through the bar with a small arrow below it.
-          `<g fill="#ffffff" stroke="#1f1f1f" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round">` +
-          `<rect x="${tickX - 1}" y="${Y - 3}" width="2" height="${H + 5}" rx="1"/>` +
-          `<path d="M${tickX - 4.5} 29.2 L${tickX + 4.5} 29.2 L${tickX} 23.8 Z"/>` +
-          `</g>`) +
       `<text x="${x + 10}" y="${Y + H / 2 + 4.2}" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${pct}%</text>` +
       (text
         ? `<text x="${x + BAR + 10}" y="19.5" font-family="system-ui,sans-serif" font-size="13"><tspan fill="#ffffff" font-weight="600">${big}</tspan>${small ? `<tspan fill="#7c8bd4">${big ? ' ' : ''}${small}</tspan>` : ''}</text>`
         : '')
-    alt.push(`${m.label} ${pct}% used${left ? `, resets in ${left}` : ''}${passed === null ? '' : `, ${Math.round(passed * 100)}% of the window has passed`}`)
+    alt.push(`${m.label} ${pct}% used${left ? `, resets in ${left}` : ''}${passed === null ? '' : `, ${Math.round(passed * 100)}% of the window has passed${showRest ? ', the rest up to that point is unspent allowance' : ''}`}`)
     x += w
   }
   return {
