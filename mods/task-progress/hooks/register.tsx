@@ -233,7 +233,8 @@ function ringsSvg(meters: Array<{ label: string; percent: number; resetsAt?: num
     const small = left ? (narrow ? '' : (WINDOW_NAME[m.label] ?? m.label)) : m.label
     const text = `${big} ${small}`.trim()
     const w = Math.ceil(BAR + 10 + text.length * 7.2 + (narrow ? 4 : i < meters.length - 1 ? 6 : 0))
-    const color = pct >= 95 ? '#ef4444' : pct >= 80 ? '#f59e0b' : '#7c5cf0'
+    // Green up to 50%, amber up to 75%, orange up to 90%, red from 91%.
+    const color = pct >= 91 ? '#ef4444' : pct > 75 ? '#f97316' : pct > 50 ? '#f59e0b' : '#22c55e'
     const fill = pct === 0 ? 0 : Math.max(H, (BAR * pct) / 100)
     // Pace marker: a tick where the window's own time stands. A fill past the tick means the limit is used faster than time passes.
     const span = WINDOW_MS[m.label]
