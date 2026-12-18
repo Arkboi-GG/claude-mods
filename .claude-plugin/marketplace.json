@@ -33,6 +33,11 @@
       "name": "agent-crabs",
       "source": "./mods/agent-crabs",
       "description": "A pixel-art crab for every running subagent, dressed for its role, showing what it is working on."
+    },
+    {
+      "name": "delta-rules",
+      "source": "./mods/delta-rules",
+      "description": "House rules for how Claude replies, built up one rule at a time from the word delta."
     }
   ]
 }
