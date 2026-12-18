@@ -322,7 +322,7 @@ const DEFAULT_COMPACT_FOCUS =
 export const register: Register = (on, options) => {
   const compactFocus = String(options.compactInstructions ?? '').trim() || DEFAULT_COMPACT_FOCUS
   // The Compact button is one icon; this is the glyph (a setting, so another one can be tried without code).
-  const compactIcon = String(options.compactIcon ?? '').trim() || '⤡'
+  const compactIcon = String(options.compactIcon ?? '').trim() || '⇳'
   // What the empty second row says while no task runs.
   const idleMessage = String(options.idleMessage ?? '').trim() || 'Give me a new task and see what happens'
 

@@ -28,6 +28,6 @@ The bars stack above the prompt, so you can install any combination.
 
 **Developer mods.** repo-status, stack-health, preflight and env-guard (the second row of the bar, 18-12-2026) are no longer drawn by task-progress and are not in the company marketplace. They stay in this repo to be repurposed or renamed.
 
-**Compact icon.** The Compact button is a single icon (option `compactIcon`, default ⤡) with a note over it on hover.
+**Compact icon.** The Compact button is a single icon (option `compactIcon`, default ⇳) with a note over it on hover.
 
 **Two rows, always.** Row one is the usage bars, the bench and the Compact button. Row two is a slim track that says "Give me a new task and see what happens" (option `idleMessage`) while nothing runs and fills with the task blocks while Claude works on a task with steps, so the bar never changes height.

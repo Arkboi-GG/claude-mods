@@ -1,6 +1,6 @@
 {
   "name": "task-progress",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "description": "A bar above the prompt: gradient task progress while Claude works, usage rings (context, 5h, 7d) while idle.",
   "types": "./types/index.d.ts",
   "userConfig": {
@@ -19,7 +19,7 @@
     "compactIcon": {
       "type": "string",
       "title": "Compact icon",
-      "description": "The glyph on the Compact button. Leave empty for the default arrows. Others to try: ⇲ ⤓ ⇊ ⊟ ☰",
+      "description": "The glyph on the Compact button. Leave empty for the default, a vertical double arrow. Others to try: ↕ ⇕ ⤓ ⇊ ⊟ ☰",
       "default": ""
     }
   }
