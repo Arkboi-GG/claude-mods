@@ -22,7 +22,7 @@ The bars stack above the prompt, so you can install any combination.
 
 ## Company marketplace (cortex share)
 
-`node scripts/publish-to-cortex.mjs` mirrors task-progress and agent-crabs (the two mods for everyone) into `\\192.168.21.201\cortex\Marketplace` as a plain folder marketplace named `cortex`. PCs declare it once in `settings.json` (`extraKnownMarketplaces` with source `directory`, plus `enabledPlugins` entries like `task-progress@cortex`) and load the plugins from the folder in place, so a change published there reaches them at their next session start.
+`node scripts/publish-to-cortex.mjs` mirrors task-progress and agent-crabs (the two mods for everyone) into `\\192.168.21.201\cortex\e-School Brain\Plugins` as a plain folder marketplace named `cortex`. PCs declare it once in `settings.json` (`extraKnownMarketplaces` with source `directory`, plus `enabledPlugins` entries like `task-progress@cortex`) and load the plugins from the folder in place, so a change published there reaches them at their next session start.
 
 **The bench.** agent-crabs counts how often each named agent is invoked on a PC. task-progress draws the five most used as sleeping crabs, each under a thought cloud of z's, each with its name, in the space between the usage bars and the Compact button. A crab leaves its place while its agent works (its working crab shows in the rows below) and returns when it finishes. The bench hides in a narrow chat.
 

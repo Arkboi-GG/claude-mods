@@ -8,7 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const DEST = process.argv[2] ?? '\\\\192.168.21.201\\cortex\\Marketplace'
+const DEST = process.argv[2] ?? '\\\\192.168.21.201\\cortex\\e-School Brain\\Plugins'
 const NAME = 'cortex'
 // Only these mods go to colleagues. The developer mods (repo-status, stack-health, preflight, env-guard) stay in the repo.
 const PUBLISH = ['task-progress', 'agent-crabs']
