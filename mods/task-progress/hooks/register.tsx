@@ -443,7 +443,7 @@ export const register: Register = (on, options) => {
         <Box position="absolute" display="none" right={0} bottom={2} paddingX={1} borderStyle="round" borderColor="#6b7280" hover={{ display: 'flex' }}>
           <Text>Compact this chat: a short summary to free up space</Text>
         </Box>
-        <Button key="compact" variant="primary" hover={{ color: '#f472b6' }} onPress={async () => {
+        <Button key="compact" label={compactIcon} onPress={async () => {
           // Runs as if "/compact <instructions>" was typed, once the session is idle. The
           // instructions are what a person would add by hand: keep what is needed to carry on.
           // $.session.compact() is not available in every host (desktop/SDK sessions reject it).
@@ -452,9 +452,7 @@ export const register: Register = (on, options) => {
           } catch (err) {
             $.ui.toast(`Compact failed: ${String((err as Error)?.message ?? err)}`)
           }
-        }}>
-          <Text color="#a78bfa" bold>{compactIcon}</Text>
-        </Button>
+        }} />
       </Box>
     )
     let first: any
