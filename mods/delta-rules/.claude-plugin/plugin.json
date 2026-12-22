@@ -1,5 +1,0 @@
-{
-  "name": "delta-rules",
-  "version": "0.4.0",
-  "description": "House rules for how Claude replies (short, the gist, no repeating the request), built up one rule at a time from the word \"delta\"."
-}
