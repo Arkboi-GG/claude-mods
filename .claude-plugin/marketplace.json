@@ -38,6 +38,11 @@
       "name": "skins",
       "source": "./mods/skins",
       "description": "e-School copy of hellosverre/claude-skins (MIT): readable tool rows, code, diffs, tables and charts, Dracula by default."
+    },
+    {
+      "name": "less",
+      "source": "./mods/less",
+      "description": "Short, answer-first replies with pick-list choices (by nagisanzenin, MITNC-1.0 licence kept in the folder)."
     }
   ]
 }
