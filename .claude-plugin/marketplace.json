@@ -35,11 +35,6 @@
       "description": "A pixel-art crab for every running subagent, dressed for its role, showing what it is working on."
     },
     {
-      "name": "dune",
-      "source": "./mods/dune",
-      "description": "A slow animated backdrop of very dark sand ripples behind the whole desktop window."
-    },
-    {
       "name": "skins",
       "source": "./mods/skins",
       "description": "e-School copy of hellosverre/claude-skins (MIT): readable tool rows, code, diffs, tables and charts, Dracula by default."
